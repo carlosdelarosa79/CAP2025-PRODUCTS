@@ -53,7 +53,7 @@ entity OrderItems {
 
 entity Suppliers {
     key ID      : UUID;
-        Name    : type of Products : Name; //String
+        Name    : type of Products : Name; //String..
         Address : Address;
         Email   : String;
         Phone   : String;
