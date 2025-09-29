@@ -1,6 +1,10 @@
 
 CREATE TABLE com_logali_Products (
   ID NVARCHAR(36) NOT NULL,
+  createdAt TIMESTAMP_TEXT,
+  createdBy NVARCHAR(255),
+  modifiedAt TIMESTAMP_TEXT,
+  modifiedBy NVARCHAR(255),
   Name NVARCHAR(255) NOT NULL,
   Description NVARCHAR(255),
   ImageUrl NVARCHAR(255),
@@ -12,15 +16,34 @@ CREATE TABLE com_logali_Products (
   Depth DECIMAL(16, 2),
   Quantity DECIMAL(16, 2),
   Supplier_ID NVARCHAR(36),
-  UnitOfMeasure_ID NVARCHAR(2),
-  Currency_ID NVARCHAR(3),
-  DimensionsUnit_ID NVARCHAR(2),
-  Categorie_ID NVARCHAR(1),
+  UnitOfMeasure_ID NVARCHAR(36),
+  Currency_ID NVARCHAR(36),
+  DimensionsUnit_ID NVARCHAR(36),
+  Categorie_ID NVARCHAR(36),
+  PRIMARY KEY(ID)
+);
+
+CREATE TABLE com_logali_Orders (
+  ID NVARCHAR(36) NOT NULL,
+  Date DATE_TEXT,
+  Customer NVARCHAR(255),
+  PRIMARY KEY(ID)
+);
+
+CREATE TABLE com_logali_OrderItems (
+  ID NVARCHAR(36) NOT NULL,
+  Order_ID NVARCHAR(36),
+  Product_ID NVARCHAR(36),
+  Quantity INTEGER,
   PRIMARY KEY(ID)
 );
 
 CREATE TABLE com_logali_Suppliers (
   ID NVARCHAR(36) NOT NULL,
+  createdAt TIMESTAMP_TEXT,
+  createdBy NVARCHAR(255),
+  modifiedAt TIMESTAMP_TEXT,
+  modifiedBy NVARCHAR(255),
   Name NVARCHAR(255) NOT NULL,
   Address_Street NVARCHAR(255),
   Address_City NVARCHAR(255),
@@ -34,37 +57,38 @@ CREATE TABLE com_logali_Suppliers (
 );
 
 CREATE TABLE com_logali_Categories (
-  ID NVARCHAR(1) NOT NULL,
+  ID NVARCHAR(36) NOT NULL,
   Name NVARCHAR(255),
   PRIMARY KEY(ID)
 );
 
 CREATE TABLE com_logali_StockAvailability (
-  ID INTEGER NOT NULL,
+  ID NVARCHAR(36) NOT NULL,
   Description NVARCHAR(255),
+  Product_ID NVARCHAR(36),
   PRIMARY KEY(ID)
 );
 
 CREATE TABLE com_logali_Currencies (
-  ID NVARCHAR(3) NOT NULL,
+  ID NVARCHAR(36) NOT NULL,
   Description NVARCHAR(255),
   PRIMARY KEY(ID)
 );
 
 CREATE TABLE com_logali_UnitOfMeasures (
-  ID NVARCHAR(2) NOT NULL,
+  ID NVARCHAR(36) NOT NULL,
   Description NVARCHAR(255),
   PRIMARY KEY(ID)
 );
 
 CREATE TABLE com_logali_DimensionsUnits (
-  ID NVARCHAR(2) NOT NULL,
+  ID NVARCHAR(36) NOT NULL,
   Description NVARCHAR(255),
   PRIMARY KEY(ID)
 );
 
 CREATE TABLE com_logali_Months (
-  ID NVARCHAR(2) NOT NULL,
+  ID NVARCHAR(36) NOT NULL,
   Description NVARCHAR(255),
   ShortDescription NVARCHAR(3),
   PRIMARY KEY(ID)
@@ -72,6 +96,10 @@ CREATE TABLE com_logali_Months (
 
 CREATE TABLE com_logali_ProductReviews (
   ID NVARCHAR(36) NOT NULL,
+  createdAt TIMESTAMP_TEXT,
+  createdBy NVARCHAR(255),
+  modifiedAt TIMESTAMP_TEXT,
+  modifiedBy NVARCHAR(255),
   Name NVARCHAR(255),
   Rating INTEGER,
   Comment NVARCHAR(255),
@@ -81,11 +109,120 @@ CREATE TABLE com_logali_ProductReviews (
 
 CREATE TABLE com_logali_SalesData (
   ID NVARCHAR(36) NOT NULL,
+  createdAt TIMESTAMP_TEXT,
+  createdBy NVARCHAR(255),
+  modifiedAt TIMESTAMP_TEXT,
+  modifiedBy NVARCHAR(255),
   DeliveryDate DATETIME_TEXT,
   Revenue DECIMAL(16, 2),
   Product_ID NVARCHAR(36),
-  Currency_ID NVARCHAR(3),
-  DeliveryMonth_ID NVARCHAR(2),
+  Currency_ID NVARCHAR(36),
+  DeliveryMonth_ID NVARCHAR(36),
   PRIMARY KEY(ID)
 );
+
+CREATE TABLE com_logali_Products_texts (
+  locale NVARCHAR(14) NOT NULL,
+  ID NVARCHAR(36) NOT NULL,
+  Description NVARCHAR(255),
+  PRIMARY KEY(locale, ID)
+);
+
+CREATE TABLE com_logali_Categories_texts (
+  locale NVARCHAR(14) NOT NULL,
+  ID NVARCHAR(36) NOT NULL,
+  Name NVARCHAR(255),
+  PRIMARY KEY(locale, ID)
+);
+
+CREATE TABLE com_logali_StockAvailability_texts (
+  locale NVARCHAR(14) NOT NULL,
+  ID NVARCHAR(36) NOT NULL,
+  Description NVARCHAR(255),
+  PRIMARY KEY(locale, ID)
+);
+
+CREATE TABLE com_logali_Currencies_texts (
+  locale NVARCHAR(14) NOT NULL,
+  ID NVARCHAR(36) NOT NULL,
+  Description NVARCHAR(255),
+  PRIMARY KEY(locale, ID)
+);
+
+CREATE TABLE com_logali_UnitOfMeasures_texts (
+  locale NVARCHAR(14) NOT NULL,
+  ID NVARCHAR(36) NOT NULL,
+  Description NVARCHAR(255),
+  PRIMARY KEY(locale, ID)
+);
+
+CREATE TABLE com_logali_DimensionsUnits_texts (
+  locale NVARCHAR(14) NOT NULL,
+  ID NVARCHAR(36) NOT NULL,
+  Description NVARCHAR(255),
+  PRIMARY KEY(locale, ID)
+);
+
+CREATE TABLE com_logali_Months_texts (
+  locale NVARCHAR(14) NOT NULL,
+  ID NVARCHAR(36) NOT NULL,
+  Description NVARCHAR(255),
+  ShortDescription NVARCHAR(3),
+  PRIMARY KEY(locale, ID)
+);
+
+CREATE VIEW localized_com_logali_Products AS SELECT
+  L_0.ID,
+  L_0.createdAt,
+  L_0.createdBy,
+  L_0.modifiedAt,
+  L_0.modifiedBy,
+  L_0.Name,
+  coalesce(localized_1.Description, L_0.Description) AS Description,
+  L_0.ImageUrl,
+  L_0.ReleaseDate,
+  L_0.DiscontinuedDate,
+  L_0.Price,
+  L_0.Height,
+  L_0.Width,
+  L_0.Depth,
+  L_0.Quantity,
+  L_0.Supplier_ID,
+  L_0.UnitOfMeasure_ID,
+  L_0.Currency_ID,
+  L_0.DimensionsUnit_ID,
+  L_0.Categorie_ID
+FROM (com_logali_Products AS L_0 LEFT JOIN com_logali_Products_texts AS localized_1 ON localized_1.ID = L_0.ID AND localized_1.locale = session_context( '$user.locale' ));
+
+CREATE VIEW localized_com_logali_Categories AS SELECT
+  L_0.ID,
+  coalesce(localized_1.Name, L_0.Name) AS Name
+FROM (com_logali_Categories AS L_0 LEFT JOIN com_logali_Categories_texts AS localized_1 ON localized_1.ID = L_0.ID AND localized_1.locale = session_context( '$user.locale' ));
+
+CREATE VIEW localized_com_logali_StockAvailability AS SELECT
+  L_0.ID,
+  coalesce(localized_1.Description, L_0.Description) AS Description,
+  L_0.Product_ID
+FROM (com_logali_StockAvailability AS L_0 LEFT JOIN com_logali_StockAvailability_texts AS localized_1 ON localized_1.ID = L_0.ID AND localized_1.locale = session_context( '$user.locale' ));
+
+CREATE VIEW localized_com_logali_Currencies AS SELECT
+  L_0.ID,
+  coalesce(localized_1.Description, L_0.Description) AS Description
+FROM (com_logali_Currencies AS L_0 LEFT JOIN com_logali_Currencies_texts AS localized_1 ON localized_1.ID = L_0.ID AND localized_1.locale = session_context( '$user.locale' ));
+
+CREATE VIEW localized_com_logali_UnitOfMeasures AS SELECT
+  L_0.ID,
+  coalesce(localized_1.Description, L_0.Description) AS Description
+FROM (com_logali_UnitOfMeasures AS L_0 LEFT JOIN com_logali_UnitOfMeasures_texts AS localized_1 ON localized_1.ID = L_0.ID AND localized_1.locale = session_context( '$user.locale' ));
+
+CREATE VIEW localized_com_logali_DimensionsUnits AS SELECT
+  L_0.ID,
+  coalesce(localized_1.Description, L_0.Description) AS Description
+FROM (com_logali_DimensionsUnits AS L_0 LEFT JOIN com_logali_DimensionsUnits_texts AS localized_1 ON localized_1.ID = L_0.ID AND localized_1.locale = session_context( '$user.locale' ));
+
+CREATE VIEW localized_com_logali_Months AS SELECT
+  L_0.ID,
+  coalesce(localized_1.Description, L_0.Description) AS Description,
+  coalesce(localized_1.ShortDescription, L_0.ShortDescription) AS ShortDescription
+FROM (com_logali_Months AS L_0 LEFT JOIN com_logali_Months_texts AS localized_1 ON localized_1.ID = L_0.ID AND localized_1.locale = session_context( '$user.locale' ));
 
